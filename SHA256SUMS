@@ -1,0 +1,8 @@
+# Inputs: files from the /boot folder of Armbian 21.05 (Buster) for RK3188, kernel 5.10.27-rk3188
+cada6f9e6e4107966bdacfef5a0b93f67bc58aa2bee57cff50bcb5fa9c8c93fc  vmlinuz-5.10.27-rk3188
+ec9a9baa1c2a1977b425b5903c83359448129fc2f38118151d57f25376dda888  uInitrd-5.10.27-rk3188
+bb75f80f7f923bd2020694fc03dedbd84cbcb1ebf780fe4c084696fd93c1fc30  dtb/rk3188-rbox-cs918.dtb
+# Intermediate: the kernel Image unpacked from vmlinuz, before patching
+4cf496fc885d41a0b9e7798a8bb03ef4ec5d5dfb51b18961cfbcc8e32bbebfdc  Image
+# Reference output: build_image.py --reference (root UUID ff308d0e-e3fa-496e-9a11-ac07af45608b)
+df9a0840404a10072a8e548b3314fc55f31d3b89fa5c32f257d3432960dbf3b8  recovery-reference.img
