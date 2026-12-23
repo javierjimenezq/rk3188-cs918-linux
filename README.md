@@ -14,8 +14,9 @@ on the NAND, untouched, as a fallback.
 
 > **Status: working, still being hardened.** The box boots Linux by itself
 > from a cold start, with all 4 cores, voltage scaling, a hardware watchdog,
-> HDMI and USB Wi-Fi. The Debian upgrade path (10 → 13) and a read-only
-> system are in progress. See [What works](#what-works).
+> HDMI and USB Wi-Fi, and runs **Debian 13 (Trixie)** on the Armbian 5.10
+> kernel. A read-only system and long unattended runs are still to come.
+> See [What works](#what-works).
 
 ## The box
 
@@ -43,6 +44,7 @@ tree. See [docs/01-hardware.md](docs/01-hardware.md).
 | USB host, USB audio class | ✅ | |
 | USB Wi-Fi (Realtek 8811AU tested) | ✅ | slows down after hours: see known issues |
 | SD card root filesystem | ✅ | |
+| Debian 13 (Trixie) userland | ✅ | upgraded 10 → 11 → 12 → 13 in place; Python 3.13, numpy 2.2 |
 | Kernel log kept across a reboot (ramoops) | ✅ | |
 | Built-in Ethernet (USB SR9700) | ⚠️ | freezes the box; driver blacklisted |
 | Built-in Wi-Fi (AP6210) | ❌ | not used |

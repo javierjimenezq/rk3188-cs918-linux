@@ -4,7 +4,18 @@
 
 The build starts from the `/boot` folder of **Armbian 21.05 (Debian 10
 "Buster") for RK3188, kernel `5.10.27-rk3188`**, a community build that uses
-the `rk3188-rbox-cs918.dtb` device tree. The kernel patches are tied to these
+the `rk3188-rbox-cs918.dtb` device tree. Its `/etc/armbian-release` reads:
+
+```
+BOARD=rk3188  BOARD_TYPE=csc  BRANCH=current  VERSION=21.05.0-trunk
+IMAGE_TYPE=user-built  KERNEL_IMAGE_TYPE=Image
+BUILD_REPOSITORY_URL=https://github.com/150balbes/build.git
+BUILD_REPOSITORY_COMMIT=d3d5c05ff
+```
+
+It is not an official Armbian download: it was built with balbes150's build
+scripts at that commit. If you can't find the same image, the SHA-256 check
+below tells you at once whether your files are the ones the patches fit. The kernel patches are tied to these
 exact files, so the script checks their SHA-256 before touching anything:
 
 | File in `/boot` | SHA-256 |

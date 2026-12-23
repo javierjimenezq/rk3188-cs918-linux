@@ -14,13 +14,16 @@ The Ethernet port is a USB SR9700 chip, handled by the `dm9601` driver.
 **Workaround:** use a USB Wi-Fi adapter and blacklist `dm9601`. Not
 investigated further.
 
-## USB Wi-Fi slows down after hours
+## USB Wi-Fi: slowdowns on a weak signal
 
-With a Realtek 8811AU adapter (`rtl88XXau` driver), downloads ran at about
-5 MB/s after a fresh boot. After several hours they had dropped to almost
-nothing, with SSH sessions dropping and refusing to reconnect, even though
-`ping` still worked. A reboot restored full speed. The cause is not known yet.
-Suspects: the adapter's power saving, the driver, or the dwc2 USB controller.
+With a Realtek 8811AU adapter (`rtl88XXau` driver) on a distant 5 GHz access
+point, downloads crawled after a while, with retries, and new SSH
+connections timed out even though `ping` still worked. A reboot helped only
+briefly. Moving to a closer access point (signal about -60 dBm, 434 Mbit/s
+link) fixed it: several hundred MB then downloaded at 2–3.5 MB/s with no
+retries. Check `iw dev wlan0 link` first. With NetworkManager, give the
+nearest network a higher `connection.autoconnect-priority`.
+*Not yet tested: whether it stays stable over days.*
 
 ## HDMI is limited to 1280×720
 

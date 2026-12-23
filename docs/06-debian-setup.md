@@ -66,7 +66,42 @@ minimum kernel version.
 | 13 Trixie | 257 | ✅ (recommends ≥ 5.4) |
 | 14 (future) | ≥ 259 | ⚠️ 5.10 is the bare minimum |
 
-Upgrade one release at a time. *Status on the tested box: 10 → 13 in progress.*
+Upgrade one release at a time. On the tested box, 10 → 11 → 12 → 13 worked in
+place, each step with the download-then-install method above. Before each
+step, check that `/lib/modules/5.10.27-rk3188` is still there; the held kernel
+packages keep it.
+
+| Step | Package source | Notes |
+| --- | --- | --- |
+| 10 → 11 | `archive.debian.org/debian bullseye` | Debian 11 support ended in Aug 2026 |
+| 11 → 12 | `deb.debian.org`, `bookworm` + `-updates` + `-security` | remove the `Check-Valid-Until` setting |
+| 12 → 13 | `deb.debian.org`, `trixie` + `-updates` + `-security` | `/usr` was already merged on this image; 40 libraries are swapped for their `t64` versions, which is expected |
+
+After the upgrade, Debian 13 has Python 3.13.5, numpy 2.2.4 and scipy 1.15.3.
+Recreate any Python virtual environments made on older releases.
+
+The Armbian login banner keeps saying "Buster": it reads a fixed file written
+when the image was built. Check `/etc/debian_version` instead.
+
+## Trimming the system
+
+The Armbian image installs compilers, DKMS, packagekit, SELinux tools, a mail
+server (pulled in during the upgrade) and many utilities. On the tested box,
+removing them freed about 600 MB.
+
+- **Mark what must stay first:** `apt-mark manual network-manager wpasupplicant
+  openssh-server chrony python3-numpy python3-scipy …`. A later `autoremove`
+  then can't take them.
+- **Always simulate first** with `apt-get -s purge …`, and grep the result for
+  anything essential.
+- **Trap:** on Debian 13, `python3-numpy` depends on `python3-numpy-dev`, so
+  purging the `-dev` package removes numpy and scipy too.
+- **DKMS:** check `dkms status` before removing the compilers; it pulls `dkms`
+  out with them. Here it was empty: the Wi-Fi driver ships with the kernel.
+- **`smartmontools` (`smartd`)** fails on SD cards and marks the system
+  "degraded". Mask it: `systemctl mask --now smartmontools.service`.
+- **Remove `unattended-upgrades`** on a measurement node, so libraries can't
+  change between runs without you knowing.
 
 Why bother: Debian 10 has Python 3.7 and numpy 1.16, which is too old for
 current Python software (`numpy.random.default_rng` needs numpy 1.17 or
@@ -107,10 +142,12 @@ Before mounting, run `chattr +i /data` on the empty folder. If the
 partition ever fails to mount, programs then get an error instead of quietly
 filling the system partition.
 
-## Measured performance (Debian 10, 1.2 GHz)
+## Measured performance (1.2 GHz)
 
 | Test | Result |
 | --- | --- |
-| Welch PSD, 44.1 kHz, `nperseg` 262144, one minute of audio | 4.37 s, about 7.3 % of one core |
+| Welch PSD, 44.1 kHz, `nperseg` 262144, one minute of audio (Debian 10, numpy 1.16) | 4.37 s, about 7.3 % of one core |
+| A real-time audio analysis program, 500 ms blocks (Debian 13, numpy 2.2) | 258 ms per block, about 52 % of one core |
+| Its full self-test, single-threaded | about 35 minutes, 835 MB of RAM |
 | SD card write with fsync | 6.1 MB/s |
 | 4-core load for 5 minutes | stable |
