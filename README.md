@@ -50,7 +50,7 @@ tree. See [docs/01-hardware.md](docs/01-hardware.md).
 | Built-in Ethernet (USB SR9700) | ⚠️ | freezes the box; driver blacklisted |
 | Built-in Wi-Fi (AP6210) | ❌ | not used |
 | Internal NAND from Linux | ❌ | Rockchip's closed FTL; see known issues |
-| Battery-backed clock | ❓ | RTC chip present, power-off test pending |
+| Battery-backed clock | ❌ | RTC chip present, no backup supply: the time is lost without power and comes back from the network |
 | CPU above 1.2 GHz | ⏸ | removed until cooling is checked |
 
 ## How to use this repository
@@ -86,6 +86,11 @@ SHA256SUMS             checksums of the inputs and of the reference image
 ```
 
 ## Credits
+
+Project directed, tested and documented by Javier Jiménez Quirós. Code and kernel
+patches written with Claude, an AI assistant.
+
+Built on the work of others:
 
 - **Armbian** and its RK3188 community kernel (5.10.27-rk3188).
 - **Alex Bee**: the `rk3188-rbox-cs918` device tree this work starts from.
