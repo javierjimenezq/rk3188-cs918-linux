@@ -46,6 +46,7 @@ tree. See [docs/01-hardware.md](docs/01-hardware.md).
 | SD card root filesystem | ✅ | |
 | Debian 13 (Trixie) userland | ✅ | upgraded 10 → 11 → 12 → 13 in place; Python 3.13, numpy 2.2 |
 | Kernel log kept across a reboot (ramoops) | ✅ | |
+| Samba file share, fixed Wi-Fi address, persistent system log | ✅ | docs/08 |
 | Built-in Ethernet (USB SR9700) | ⚠️ | freezes the box; driver blacklisted |
 | Built-in Wi-Fi (AP6210) | ❌ | not used |
 | Internal NAND from Linux | ❌ | Rockchip's closed FTL; see known issues |
@@ -68,6 +69,7 @@ tree. See [docs/01-hardware.md](docs/01-hardware.md).
    Test it with `adb reboot recovery` while Android is still the default.
 5. **Make Linux the default** with [docs/05-linux-by-default.md](docs/05-linux-by-default.md).
 6. **Set up Debian**: [docs/06-debian-setup.md](docs/06-debian-setup.md).
+7. **See what it can do**: [docs/08-what-the-box-can-do.md](docs/08-what-the-box-can-do.md).
 
 Every step has a way back. The recovery partition and the `misc` partition are
 the only parts of the NAND that get written, and you back both up first.
@@ -79,7 +81,7 @@ build/build_image.py   builds recovery.img from the Armbian /boot files
 build/stub.S.in        the start-up stub (ARM assembly)
 tools/rkmem.c          read/write one hardware register (used to enter flashing mode from Linux)
 tools/make_misc.py     switch the default boot between Linux and Android
-docs/                  how it works, building, flashing, Debian setup, known issues
+docs/                  how it works, building, flashing, Debian setup, known issues, capabilities
 SHA256SUMS             checksums of the inputs and of the reference image
 ```
 
@@ -92,8 +94,10 @@ SHA256SUMS             checksums of the inputs and of the reference image
 
 ## License
 
-To be decided before publishing. Note that the device-tree changes derive from
-a file licensed `GPL-2.0+ OR MIT`.
+MIT, see [LICENSE](LICENSE). The build script applies its device-tree changes
+to Armbian's `rk3188-rbox-cs918.dtb`, which is licensed `GPL-2.0+ OR MIT`.
+The Linux kernel and Armbian's files are not part of this repository; they
+keep their own licenses.
 
 ## Disclaimer
 

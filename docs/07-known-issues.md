@@ -25,6 +25,20 @@ retries. Check `iw dev wlan0 link` first. With NetworkManager, give the
 nearest network a higher `connection.autoconnect-priority`.
 *Not yet tested: whether it stays stable over days.*
 
+## One unexplained stop
+
+On the sixth day of running (Debian 13, idle, no jobs running) the box stopped
+answering overnight. The TV showed "no signal", and the box did not restart by
+itself. A power cycle brought it back normally. The cause is unknown: at the
+time, Armbian kept the logs in RAM and saved them only at the daily log
+rotation, so the last saved entry was hours before the stop. The logs now go
+straight to the card. If it happens again:
+
+1. Look at the TV before cutting the power.
+2. With the box's USB cable on a PC, check `lsusb` for `2207:310b`: that would
+   mean it fell into the loader's flashing mode rather than hanging in Linux.
+3. After the power cycle, read `journalctl -b -1`.
+
 ## HDMI is limited to 1280×720
 
 The Armbian IT66121 driver drives the chip with 12-bit dual-edge pixels and

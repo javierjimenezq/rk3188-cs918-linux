@@ -142,6 +142,55 @@ Before mounting, run `chattr +i /data` on the empty folder. If the
 partition ever fails to mount, programs then get an error instead of quietly
 filling the system partition.
 
+## Headless extras
+
+These make the box easy to reach and to use without a screen.
+
+**Several Wi-Fi networks, by priority.** NetworkManager keeps one profile per
+network. The highest priority in range wins at connect time, and
+`autoconnect-retries 0` keeps it trying forever after an outage:
+```
+nmcli connection modify "<main SSID>"   connection.autoconnect-priority 20 connection.autoconnect-retries 0
+nmcli connection modify "<second SSID>" connection.autoconnect-priority 10 connection.autoconnect-retries 0
+```
+The box switches only when it loses its current network, not while a
+lower-priority one still works.
+
+**Fixed address.** Without access to the router, set the address on every
+profile of the same network:
+```
+nmcli connection modify "<SSID>" ipv4.method manual ipv4.addresses <ip>/24 ipv4.gateway <router> ipv4.dns "<dns1> <dns2>"
+```
+A profile for a different network (a phone hotspot, say) keeps
+`ipv4.method auto`. With router access, a DHCP reservation for the Wi-Fi
+adapter's MAC address is the cleaner way.
+
+**A Samba share of the data partition.** Install `samba`, add a login-only
+user (`useradd --no-create-home --shell /usr/sbin/nologin <user>`, then
+`smbpasswd -a <user>`), and append to `/etc/samba/smb.conf`:
+```
+[data]
+   path = /data
+   read only = No
+   valid users = <user>
+   force user = root
+   force group = root
+```
+`force user = root` makes files created over the network match the ones the
+box's own services write as root.
+
+**Logs that survive a crash.** Armbian keeps `/var/log` in RAM and saves it
+to the card only now and then, so the last minutes before a hang are lost.
+Turn that off and cap the journal:
+```
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nSystemMaxUse=100M\n' > /etc/systemd/journald.conf.d/local.conf
+systemctl disable armbian-ramlog
+```
+
+**Services the image starts that a headless node doesn't need:**
+`systemctl disable --now hostapd` (an access-point daemon from the image).
+
 ## Measured performance (1.2 GHz)
 
 | Test | Result |

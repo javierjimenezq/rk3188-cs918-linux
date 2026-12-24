@@ -27,7 +27,9 @@ early, it still shows Android's `2207:0010`, and `rkflashtool` then says
 "cannot open device".
 
 **From Linux on the box.** Build `tools/rkmem.c` on the box once, with
-`gcc -O2 -o /root/rkmem rkmem.c`, or any static ARM cross-compiler. Then, over
+`gcc -O2 -o /root/rkmem rkmem.c`. Do it **before** trimming the system
+(docs/06 removes the compilers), or build a static binary on a PC with an ARM
+cross-compiler (`arm-linux-gnueabihf-gcc -O2 -static`). Then, over
 SSH and **with the USB cable unplugged**:
 ```
 sync; /root/rkmem 0x20004040 0x5242c301; /root/rkmem 0x20000100 0xfdb9
