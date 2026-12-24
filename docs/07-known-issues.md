@@ -47,11 +47,15 @@ edges ("overscan"); set the TV's picture size to "full pixel" or "just scan".
 
 ## The real-time clock
 
-The board has a PCF8563 RTC. After Linux set it from NTP, it kept the time
-across a reboot. **Whether it keeps time without power is not yet tested.**
-The test: power off for a minute, power on with no network, run `hwclock -r`.
-If it doesn't, plan for the clock being wrong at every boot until NTP
-syncs, and order time-sensitive services after `time-sync.target`.
+The board has a PCF8563 RTC with no backup supply.
+- **Restart with the power kept:** it keeps the time.
+- **Power removed (tested, about 13 minutes off):** the time is lost. At the next
+  boot the kernel reports "low voltage detected, date/time is not reliable", and
+  `fake-hwclock` restores the last saved time.
+
+So the clock is behind after every power cut, until the network returns and NTP
+corrects it. Start time-sensitive services after the clock is synchronised, with
+a time limit, so they also start when there is no network.
 
 ## The internal NAND can't be used by Linux
 
