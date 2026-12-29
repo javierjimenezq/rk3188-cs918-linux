@@ -28,7 +28,8 @@ docs 01–07, and where its limits are.
 - **Stays reachable:**
   - a fixed address on Wi-Fi, set in NetworkManager
   - several networks, tried by priority
-  - retrying forever after an outage
+  - reconnecting after an outage, with a watch that steps in when
+    NetworkManager gives up (tools/install-wifi-watch.sh)
   - SSH for administration
 - **Shares its data:** a Samba share of the data partition, so a Windows or
   Linux PC opens the results like a network drive.

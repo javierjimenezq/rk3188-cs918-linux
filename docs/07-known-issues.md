@@ -12,7 +12,11 @@ The Ethernet port is a USB SR9700 chip, handled by the `dm9601` driver.
   Linux keeps routing through a dead `eth0` after the cable is pulled.
 
 **Workaround:** use a USB Wi-Fi adapter and blacklist `dm9601`. Not
-investigated further.
+investigated further. To keep the chip off the USB bus as well, a udev rule
+switches it off at every start:
+```
+echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0fe6", ATTR{idProduct}=="9700", ATTR{authorized}="0"' > /etc/udev/rules.d/90-no-ethernet.rules
+```
 
 ## USB Wi-Fi: slowdowns on a weak signal
 
@@ -24,6 +28,45 @@ link) fixed it: several hundred MB then downloaded at 2–3.5 MB/s with no
 retries. Check `iw dev wlan0 link` first. With NetworkManager, give the
 nearest network a higher `connection.autoconnect-priority`.
 *Not yet tested: whether it stays stable over days.*
+
+## Wi-Fi: NetworkManager gives up after the access point refuses it
+
+Seen twice in three days (Debian 13, NetworkManager 1.52.1, Realtek 8811AU).
+The box kept running; only the network was lost, until a restart.
+
+1. The link drops (`CTRL-EVENT-DISCONNECTED ... reason=0`). Short drops come
+   back by themselves within seconds.
+2. When the network is not seen for about 15 seconds, NetworkManager marks the
+   connection failed (`ssid-not-found`) and tries again. The access point
+   refuses a few times (`CTRL-EVENT-ASSOC-REJECT status_code=1`).
+3. NetworkManager then takes it as a wrong password,
+   `state change: config -> failed (reason 'no-secrets')`, and **stops
+   trying**. That happens even with `autoconnect-retries 0` and the password
+   stored on the box (`psk-flags 0`). A headless box has nobody to type a
+   password, so it stays offline.
+
+Re-plugging the adapter did not bring it back; restarting the box did.
+
+**Workaround:** [`tools/install-wifi-watch.sh`](../tools/install-wifi-watch.sh)
+installs a check that runs every 5 minutes. If the link is down, it runs
+`nmcli connection up` on the known networks in range, which clears the failed
+state. While no known network is in range (the access points are off), it
+waits; if the adapter sees no network at all, it resets the adapter on its USB
+port. Each action is logged in `/var/log/wifi-watch.log`.
+
+Result so far: during a four-hour night outage of the access points, the box
+stayed up, and rejoined the network a second after the access point came back,
+with no restart.
+
+## USB audio: about 0.5 % of blocks missing behind the internal hub
+
+*Open question.* A USB measurement microphone (full speed, 44.1 kHz, 16-bit
+stereo, synchronous endpoint) on the internal hub loses about 36 of the 7,200
+half-second blocks recorded per hour, steadily, day and night, with no error in
+`dmesg`. The same microphone on an x86 board loses none. The rate did not change
+with the box idle, so CPU load is not the cause. Switching off the built-in
+Ethernet chip on the same hub changed nothing either. Next test: the USB port
+that is not behind the hub.
 
 ## One unexplained stop
 

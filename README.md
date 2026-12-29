@@ -42,7 +42,7 @@ tree. See [docs/01-hardware.md](docs/01-hardware.md).
 | Hardware watchdog | ✅ | armed by the stub (~34 s), fed by the kernel |
 | HDMI console | ✅ | up to 1280×720 (driver limit) |
 | USB host, USB audio class | ✅ | |
-| USB Wi-Fi (Realtek 8811AU tested) | ✅ | slows down after hours: see known issues |
+| USB Wi-Fi (Realtek 8811AU tested) | ✅ | slows down on a weak signal; NetworkManager can give up after an outage, fixed by `tools/install-wifi-watch.sh`: see known issues |
 | SD card root filesystem | ✅ | |
 | Debian 13 (Trixie) userland | ✅ | upgraded 10 → 11 → 12 → 13 in place; Python 3.13, numpy 2.2 |
 | Kernel log kept across a reboot (ramoops) | ✅ | |
@@ -81,6 +81,7 @@ build/build_image.py   builds recovery.img from the Armbian /boot files
 build/stub.S.in        the start-up stub (ARM assembly)
 tools/rkmem.c          read/write one hardware register (used to enter flashing mode from Linux)
 tools/make_misc.py     switch the default boot between Linux and Android
+tools/install-wifi-watch.sh  reconnects Wi-Fi when NetworkManager has given up (systemd timer)
 docs/                  how it works, building, flashing, Debian setup, known issues, capabilities
 SHA256SUMS             checksums of the inputs and of the reference image
 ```

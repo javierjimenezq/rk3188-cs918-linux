@@ -156,11 +156,28 @@ nmcli connection modify "<second SSID>" connection.autoconnect-priority 10 conne
 The box switches only when it loses its current network, not while a
 lower-priority one still works.
 
+`autoconnect-retries 0` is not enough on its own: after a few refusals from
+the access point, NetworkManager can stop trying for good (docs/07). Install
+the watch, which reconnects within 5 minutes:
+```
+bash tools/install-wifi-watch.sh
+```
+
 **Fixed address.** Without access to the router, set the address on every
 profile of the same network:
 ```
 nmcli connection modify "<SSID>" ipv4.method manual ipv4.addresses <ip>/24 ipv4.gateway <router> ipv4.dns "<dns1> <dns2>"
 ```
+To add another network of the same router, copy a working profile, so the
+fixed address comes with it; a profile made with `nmcli connection add`
+starts without it, and the box would get a different address:
+```
+nmcli connection clone "<SSID>" "<new SSID>"
+nmcli connection modify "<new SSID>" 802-11-wireless.ssid "<new SSID>" 802-11-wireless.bssid "" 802-11-wireless.band "" connection.autoconnect-priority 15
+read -rs -p "Password: " P; echo; nmcli connection modify "<new SSID>" wifi-sec.psk "$P"; unset P
+```
+The last line keeps the password out of the shell history.
+
 A profile for a different network (a phone hotspot, say) keeps
 `ipv4.method auto`. With router access, a DHCP reservation for the Wi-Fi
 adapter's MAC address is the cleaner way.
