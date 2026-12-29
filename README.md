@@ -88,7 +88,7 @@ SHA256SUMS             checksums of the inputs and of the reference image
 
 ## Credits
 
-Project directed, tested and documented by Javier Jiménez Quirós. Code and kernel
+Project directed, tested and documented by javierjimenezq. Code and kernel
 patches written with Claude, an AI assistant.
 
 Built on the work of others:
