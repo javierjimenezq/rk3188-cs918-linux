@@ -82,6 +82,7 @@ build/stub.S.in        the start-up stub (ARM assembly)
 tools/rkmem.c          read/write one hardware register (used to enter flashing mode from Linux)
 tools/make_misc.py     switch the default boot between Linux and Android
 tools/install-wifi-watch.sh  reconnects Wi-Fi when NetworkManager has given up (systemd timer)
+tools/install-login-banner.sh  login banner that shows the real Debian release, not the image's "Buster"
 docs/                  how it works, building, flashing, Debian setup, known issues, capabilities
 SHA256SUMS             checksums of the inputs and of the reference image
 ```

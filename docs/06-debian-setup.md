@@ -80,8 +80,19 @@ packages keep it.
 After the upgrade, Debian 13 has Python 3.13.5, numpy 2.2.4 and scipy 1.15.3.
 Recreate any Python virtual environments made on older releases.
 
-The Armbian login banner keeps saying "Buster": it reads a fixed file written
-when the image was built. Check `/etc/debian_version` instead.
+The Armbian login banner keeps saying "Armbian 21.05.0-trunk Buster": its header reads
+`/etc/armbian-release`, a fixed file written when the image was built. Check
+`/etc/debian_version` instead, or install a header that reads the real release:
+
+```
+bash tools/install-login-banner.sh
+```
+
+It keeps the large board name and prints "Welcome to Debian GNU/Linux 13 (trixie)
+with Linux 5.10.27-rk3188", plus the Armbian build the kernel came from. Armbian's
+own files are not edited: its header is switched off through `MOTD_DISABLE` in
+`/etc/default/armbian-motd`. `--remove` brings it back. To also hide the tips or
+the armbian-config hint, add `tips` or `config` to that same line.
 
 ## Trimming the system
 
